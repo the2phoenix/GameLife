@@ -1,0 +1,27 @@
+name: Weekly Encrypted Backup
+
+on:
+  schedule:
+    # Every Sunday at 03:23 UTC
+    - cron: '23 3 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Skeleton workflow for P10: requires SUPABASE_DB_URL and AGE_RECIPIENT secrets.
+# Keep the private decryption key outside GitHub (docs/cybersecurity.md S-11).
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      AGE_RECIPIENT: ${{ secrets.AGE_RECIPIENT }}
+    steps:
+      - name: Check secrets
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$AGE_RECIPIENT" ]; then
+            echo "Backup secrets not configured yet (scheduled for P10). Skipping."
+            exit 0
+          fi
+          echo "Configure pg_dump + age encryption + encrypted storage in P10."

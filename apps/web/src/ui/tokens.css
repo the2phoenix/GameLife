@@ -1,0 +1,56 @@
+/* Gamelife design tokens — Direction A ("System", dark default)
+ * Source: docs/ui-ux.md section 2.
+ * Kept as CSS variables so a light theme (v1.1 ST-07) can override them without editing components.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Core colours */
+  --color-bg: #05070d;
+  --color-surface: #0b1020;
+  --color-surface-2: #111a33;
+  --color-border: #1b2a4a;
+  --color-text: #e6ecff;
+  --color-text-muted: #8fa0c8;
+  --color-primary: #3da9ff;
+  --color-accent: #8b5cf6;
+  --color-success: #22d3a6;
+  --color-warning: #f5b342;
+  --color-danger: #ff5c7a;
+
+  /* 8 fixed distinguishable category hues (docs/ui-ux.md section 2.1) */
+  --color-cat-0: #3da9ff; /* blue */
+  --color-cat-1: #fb923c; /* orange */
+  --color-cat-2: #22d3a6; /* teal */
+  --color-cat-3: #e879f9; /* magenta */
+  --color-cat-4: #facc15; /* yellow */
+  --color-cat-5: #8b5cf6; /* violet */
+  --color-cat-6: #4ade80; /* green */
+  --color-cat-7: #ff5c7a; /* red-pink */
+
+  /* Active glow (only on active elements and the hexagon polygon) */
+  --glow-primary: 0 0 12px rgb(61 169 255 / 0.32);
+
+  /* Typography */
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Spacing scale (px-aligned to rem) */
+  --space-1: 0.25rem; /* 4 */
+  --space-2: 0.5rem;  /* 8 */
+  --space-3: 0.75rem; /* 12 */
+  --space-4: 1rem;    /* 16 */
+  --space-6: 1.5rem;  /* 24 */
+  --space-8: 2rem;    /* 32 */
+
+  /* Radii */
+  --radius-panel: 12px;
+  --radius-control: 8px;
+  --radius-full: 9999px;
+
+  /* Layout */
+  --app-max-width: 480px;
+  --touch-target: 44px;
+  --tab-bar-height: 64px;
+}
