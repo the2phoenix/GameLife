@@ -5,9 +5,12 @@ import '@fontsource/inter/latin-600.css';
 import '@fontsource/jetbrains-mono/latin-700.css';
 import './ui/index.css';
 import { App } from './App';
+import { ErrorBoundary } from './features/errors';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 );
