@@ -1,9 +1,12 @@
 import { Outlet } from 'react-router-dom';
+import { useAuth } from '../../features/auth';
 import { HexLogo } from './Icons';
 import { TabBar } from './TabBar';
 import { UpdatePrompt } from './UpdatePrompt';
 
 export function AppShell() {
+  const { profile } = useAuth();
+
   return (
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-[480px] flex-col bg-bg">
       <header
@@ -15,7 +18,7 @@ export function AppShell() {
           <span className="text-base font-semibold tracking-wide text-text">GAMELIFE</span>
         </div>
         <span className="numerals rounded-[8px] border border-border bg-surface-2 px-2.5 py-1 text-xs font-medium text-text-muted">
-          P0 SHELL
+          {profile?.nickname ?? 'P1 AUTH'}
         </span>
       </header>
 

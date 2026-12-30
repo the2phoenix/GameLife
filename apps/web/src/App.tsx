@@ -5,6 +5,7 @@ import { ProgressPage } from './features/progress';
 import { GoalsPage } from './features/goals';
 import { CirclePage } from './features/circle';
 import { MePage } from './features/me';
+import { AuthGate, AuthProvider } from './features/auth';
 import {
   NotFoundPage,
   OfflinePage,
@@ -16,7 +17,11 @@ import {
 const router = createBrowserRouter([
   {
     path: '/',
-    element: <AppShell />,
+    element: (
+      <AuthGate>
+        <AppShell />
+      </AuthGate>
+    ),
     errorElement: <RouteErrorPage />,
     children: [
       { index: true, element: <TodayPage /> },
@@ -24,17 +29,37 @@ const router = createBrowserRouter([
       { path: 'goals', element: <GoalsPage /> },
       { path: 'circle', element: <CirclePage /> },
       { path: 'me', element: <MePage /> },
-      { path: 'offline', element: <OfflinePage /> },
-      { path: 'unauthorized', element: <UnauthorizedPage mode="unauthorized" /> },
-      { path: 'forbidden', element: <UnauthorizedPage mode="forbidden" /> },
-      { path: 'rate-limited', element: <ServerErrorPage status={429} /> },
-      { path: 'unavailable', element: <ServerErrorPage status={503} /> },
-      { path: 'error', element: <ServerErrorPage status={500} /> },
-      { path: '*', element: <NotFoundPage /> },
     ],
   },
+  { path: '/offline', element: <OfflinePage />, errorElement: <RouteErrorPage /> },
+  {
+    path: '/unauthorized',
+    element: <UnauthorizedPage mode="unauthorized" />,
+    errorElement: <RouteErrorPage />,
+  },
+  {
+    path: '/forbidden',
+    element: <UnauthorizedPage mode="forbidden" />,
+    errorElement: <RouteErrorPage />,
+  },
+  {
+    path: '/rate-limited',
+    element: <ServerErrorPage status={429} />,
+    errorElement: <RouteErrorPage />,
+  },
+  {
+    path: '/unavailable',
+    element: <ServerErrorPage status={503} />,
+    errorElement: <RouteErrorPage />,
+  },
+  { path: '/error', element: <ServerErrorPage status={500} />, errorElement: <RouteErrorPage /> },
+  { path: '*', element: <NotFoundPage fullScreen />, errorElement: <RouteErrorPage /> },
 ]);
 
 export function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
+  );
 }

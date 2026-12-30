@@ -41,6 +41,38 @@ jobs:
       - name: Security audit (high+)
         run: npm run audit:high
 
+  database:
+    name: Migrations, pgTAP, RLS Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start local Supabase
+        run: supabase start
+
+      - name: Reset database from migrations
+        run: supabase db reset
+
+      - name: Run pgTAP tests
+        run: supabase test db
+
+      - name: RLS lint (zero public tables without RLS)
+        run: |
+          UNPROTECTED=$(psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -t -A -c \
+            "select schemaname || '.' || tablename from pg_tables where schemaname = 'public' and not rowsecurity;")
+          if [ -n "$UNPROTECTED" ]; then
+            echo "ERROR: public tables without RLS:"
+            echo "$UNPROTECTED"
+            exit 1
+          fi
+          echo "RLS lint passed: all public tables have RLS enabled."
+
   secrets:
     name: Secret scan (gitleaks)
     runs-on: ubuntu-latest
