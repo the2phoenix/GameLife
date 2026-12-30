@@ -64,7 +64,7 @@ select throws_ok(
   $$insert into public.log_events (id, user_id, trackable_id, value, occurred_at, recorded_at)
     values (gen_random_uuid(), '00000000-0000-0000-0000-00000000000b',
             '30000000-0000-0000-0000-00000000000a', 1, now(), now())$$,
-  '23503', null, 'B cannot log event for A trackable');
+  'P0001', 'unknown trackable', 'B cannot log event for A trackable');
 
 select throws_ok(
   $$insert into public.log_events (id, user_id, trackable_id, value, occurred_at, recorded_at, void_of)
