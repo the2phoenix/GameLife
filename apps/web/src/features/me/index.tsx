@@ -15,12 +15,25 @@ import type {
   UserStatsRow,
 } from '../../data/types';
 import { MfaSettingsCard, useAuth } from '../auth';
+import { updateGlobalVisibility } from '../circle/leaderboardApi';
 import { IosInstallModal, TourOverlay } from '../onboarding';
 
 export function MePage() {
-  const { profile, isDemo, exitDemo, signOut } = useAuth();
+  const { user, profile, isDemo, exitDemo, refreshProfile, signOut } = useAuth();
   const [showTour, setShowTour] = useState(false);
   const [showIosInstall, setShowIosInstall] = useState(false);
+  const [visibilityBusy, setVisibilityBusy] = useState(false);
+
+  async function toggleGlobalLeaderboard() {
+    if (!user || !profile || isDemo) return;
+    setVisibilityBusy(true);
+    try {
+      await updateGlobalVisibility(user.id, !profile.show_on_global);
+      await refreshProfile();
+    } finally {
+      setVisibilityBusy(false);
+    }
+  }
 
   const timeZone = profile?.timezone ?? 'UTC';
   const todayLocal = computeLocalDate(new Date(), timeZone);
@@ -161,6 +174,31 @@ export function MePage() {
           })}
         </div>
       </div>
+
+      {!isDemo ? (
+        <div className="system-panel flex items-center justify-between gap-3 p-4">
+          <div className="min-w-0">
+            <h2 className="m-0 text-sm font-semibold text-text">Appear on global leaderboard</h2>
+            <p className="m-0 text-xs text-text-muted">
+              Shows nickname, level, XP, and streak only.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={profile?.show_on_global ?? true}
+            disabled={visibilityBusy}
+            onClick={() => void toggleGlobalLeaderboard()}
+            className={`numerals min-h-[40px] shrink-0 rounded-[8px] border px-3 text-xs font-bold disabled:opacity-60 ${
+              (profile?.show_on_global ?? true)
+                ? 'border-success/50 bg-success/20 text-success'
+                : 'border-border bg-surface-2 text-text-muted'
+            }`}
+          >
+            {(profile?.show_on_global ?? true) ? 'ON' : 'OFF'}
+          </button>
+        </div>
+      ) : null}
 
       {!isDemo ? <MfaSettingsCard /> : null}
 

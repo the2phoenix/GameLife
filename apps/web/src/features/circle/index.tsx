@@ -4,6 +4,9 @@ import { fetchMyCircle, respondFriendRequest } from './circleApi';
 import type { CircleMember } from './circleHelpers';
 import { FriendViewSheet } from './FriendViewSheet';
 import { InviteSheet } from './InviteSheet';
+import type { LeaderboardPeriod, LeaderboardRow } from './leaderboardApi';
+import { LeaderboardView } from './LeaderboardView';
+import { NonFriendCardSheet } from './NonFriendCardSheet';
 import { RedeemCodeSheet } from './RedeemCodeSheet';
 
 const DEMO_CIRCLE: CircleMember[] = [
@@ -21,13 +24,17 @@ const DEMO_CIRCLE: CircleMember[] = [
 
 export function CirclePage() {
   const { isDemo } = useAuth();
-  const [subTab, setSubTab] = useState<'friends' | 'leaderboard'>('friends');
+  const [subTab, setSubTab] = useState<'leaderboard' | 'friends'>('leaderboard');
   const [members, setMembers] = useState<CircleMember[]>(isDemo ? DEMO_CIRCLE : []);
   const [loading, setLoading] = useState(!isDemo);
   const [error, setError] = useState<string | null>(null);
   const [showInvite, setShowInvite] = useState(false);
   const [showRedeem, setShowRedeem] = useState(false);
-  const [selectedFriend, setSelectedFriend] = useState<CircleMember | null>(null);
+  const [selectedFriend, setSelectedFriend] = useState<{ id: string; nickname: string } | null>(null);
+  const [selectedNonFriend, setSelectedNonFriend] = useState<{
+    row: LeaderboardRow;
+    period: LeaderboardPeriod;
+  } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const loadCircle = useCallback(async () => {
@@ -105,12 +112,11 @@ export function CirclePage() {
       </div>
 
       {subTab === 'leaderboard' ? (
-        <div className="system-panel space-y-2 p-5 text-center">
-          <h2 className="m-0 text-base font-semibold text-text">Leaderboard</h2>
-          <p className="m-0 text-sm text-text-muted">
-            Global & Friends XP leaderboard (All-time, Month, Week) arrives in Phase P8.
-          </p>
-        </div>
+        <LeaderboardView
+          isDemo={isDemo}
+          onSelectFriend={(row) => setSelectedFriend({ id: row.user_id, nickname: row.nickname })}
+          onSelectNonFriend={(row, period) => setSelectedNonFriend({ row, period })}
+        />
       ) : (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-2">
@@ -194,7 +200,9 @@ export function CirclePage() {
                 <button
                   key={friend.friendship_id}
                   type="button"
-                  onClick={() => setSelectedFriend(friend)}
+                  onClick={() =>
+                    setSelectedFriend({ id: friend.other_id, nickname: friend.nickname })
+                  }
                   className="system-panel flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:border-primary/50"
                 >
                   <div className="flex items-center gap-3">
@@ -245,11 +253,19 @@ export function CirclePage() {
       ) : null}
       {selectedFriend ? (
         <FriendViewSheet
-          friendId={selectedFriend.other_id}
+          friendId={selectedFriend.id}
           nickname={selectedFriend.nickname}
           isDemo={isDemo}
           onChanged={() => void loadCircle()}
           onClose={() => setSelectedFriend(null)}
+        />
+      ) : null}
+      {selectedNonFriend ? (
+        <NonFriendCardSheet
+          row={selectedNonFriend.row}
+          period={selectedNonFriend.period}
+          isDemo={isDemo}
+          onClose={() => setSelectedNonFriend(null)}
         />
       ) : null}
     </section>
