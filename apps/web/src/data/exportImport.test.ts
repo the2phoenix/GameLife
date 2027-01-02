@@ -1,9 +1,71 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type {
+  CategoryRow,
+  ConfigOutboxRow,
+  GoalRow,
+  LogEventRow,
+  OutboxRow,
+  ReviewRow,
+  TrackableRow,
+} from './types';
+
+const mockDb = vi.hoisted(() => {
+  function makeMockTable<T extends { id: string }>() {
+    const rows = new Map<string, T>();
+    return {
+      rows,
+      async bulkPut(items: T[]) {
+        for (const item of items) {
+          rows.set(item.id, item);
+        }
+      },
+      toCollection() {
+        return {
+          async primaryKeys() {
+            return Array.from(rows.keys());
+          },
+        };
+      },
+    };
+  }
+
+  return {
+    categories: makeMockTable<CategoryRow>(),
+    goals: makeMockTable<GoalRow>(),
+    trackables: makeMockTable<TrackableRow>(),
+    reviews: makeMockTable<ReviewRow>(),
+    events: makeMockTable<LogEventRow>(),
+    outbox: makeMockTable<OutboxRow>(),
+    configOutbox: {
+      items: [] as ConfigOutboxRow[],
+      async bulkAdd(entries: ConfigOutboxRow[]) {
+        this.items.push(...entries);
+      },
+    },
+    async transaction(_mode: string, _tables: unknown[], fn: () => Promise<void>) {
+      await fn();
+    },
+  };
+});
+
+vi.mock('./db', () => ({ db: mockDb }));
+
 import {
   MAX_IMPORT_EVENTS,
   eventsToCsv,
+  importBackupJson,
   validateImportPayload,
 } from './exportImport';
+
+beforeEach(() => {
+  mockDb.categories.rows.clear();
+  mockDb.goals.rows.clear();
+  mockDb.trackables.rows.clear();
+  mockDb.reviews.rows.clear();
+  mockDb.events.rows.clear();
+  mockDb.outbox.rows.clear();
+  mockDb.configOutbox.items.length = 0;
+});
 
 describe('export and import helpers', () => {
   it('escapes CSV fields properly', () => {
@@ -103,5 +165,107 @@ describe('export and import helpers', () => {
         reviews: [],
       }),
     ).toThrow(/20,000/);
+  });
+
+  it('replaces placeholder userId, preserves trackable createdAt, and upserts config rows by id', async () => {
+    const targetUserId = '99999999-9999-4999-8999-999999999999';
+    const placeholder = '00000000-0000-0000-0000-000000000000';
+    const catId = '10000000-0000-4000-8000-000000000001';
+    const goalId = '20000000-0000-4000-8000-000000000002';
+    const tkId = '30000000-0000-4000-8000-000000000003';
+
+    const first = validateImportPayload({
+      app: 'gamelife',
+      version: 1,
+      exportedAt: '2027-01-02T00:00:00.000Z',
+      categories: [
+        {
+          id: catId,
+          userId: placeholder,
+          name: 'Body',
+          color: 2,
+          icon: 'dumbbell',
+          sortOrder: 0,
+          archived: false,
+          updatedAt: '2027-01-02T00:00:00.000Z',
+        },
+      ],
+      goals: [
+        {
+          id: goalId,
+          userId: placeholder,
+          categoryId: catId,
+          title: 'Lean V-taper',
+          doneWhen: 'Waist 33',
+          goalType: 'numeric',
+          baseline: 36,
+          target: 33,
+          unit: 'in',
+          deadline: '2027-03-22',
+          status: 'active',
+          completedAt: null,
+          updatedAt: '2027-01-02T00:00:00.000Z',
+        },
+      ],
+      trackables: [
+        {
+          id: tkId,
+          userId: placeholder,
+          categoryId: catId,
+          goalId: null,
+          name: 'Protein',
+          kind: 'number',
+          mode: 'threshold',
+          unit: 'g',
+          floorValue: 146,
+          targetValue: 170,
+          stretchValue: null,
+          minValue: 0,
+          maxValue: 400,
+          effortWeight: 1,
+          isCore: false,
+          schedule: 127,
+          archived: false,
+          createdAt: '2027-01-02T00:00:00.000Z',
+          updatedAt: '2027-01-02T00:00:00.000Z',
+        },
+      ],
+      events: [],
+      reviews: [],
+    });
+
+    await importBackupJson(first, targetUserId);
+
+    expect(mockDb.categories.rows.get(catId)?.userId).toBe(targetUserId);
+    expect(mockDb.goals.rows.get(goalId)?.userId).toBe(targetUserId);
+    expect(mockDb.trackables.rows.get(tkId)?.userId).toBe(targetUserId);
+    expect(mockDb.trackables.rows.get(tkId)?.createdAt).toBe('2027-01-02T00:00:00.000Z');
+    expect(mockDb.trackables.rows.size).toBe(1);
+
+    // Second import with updated name, weight, schedule, and createdAt updates in place (no duplicate)
+    const second = validateImportPayload({
+      ...first,
+      trackables: [
+        {
+          ...first.trackables[0],
+          name: 'Protein (170 g days)',
+          effortWeight: 2,
+          schedule: 117,
+          createdAt: '2027-01-18T06:00:00.000Z',
+        },
+      ],
+    });
+
+    await importBackupJson(second, targetUserId);
+
+    expect(mockDb.categories.rows.size).toBe(1);
+    expect(mockDb.goals.rows.size).toBe(1);
+    expect(mockDb.trackables.rows.size).toBe(1);
+    const updated = mockDb.trackables.rows.get(tkId);
+    expect(updated?.userId).toBe(targetUserId);
+    expect(updated?.name).toBe('Protein (170 g days)');
+    expect(updated?.effortWeight).toBe(2);
+    expect(updated?.schedule).toBe(117);
+    expect(updated?.createdAt).toBe('2027-01-18T06:00:00.000Z');
   });
 });
