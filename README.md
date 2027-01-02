@@ -1,4 +1,4 @@
-# Gamelife
+# Vyuha
 
 A free, offline-first PWA that turns personal goals into daily inputs with XP, levels, streaks, an adaptive hexagon, and private-goal social accountability.
 

@@ -25,7 +25,7 @@ export function DataSheet({ onClose }: DataSheetProps) {
 
   async function runImportFromText(text: string) {
     if (!user) {
-      setError('Sign in to import a Gamelife export.');
+      setError('Sign in to import a Vyuha export.');
       return;
     }
 
@@ -38,7 +38,7 @@ export function DataSheet({ onClose }: DataSheetProps) {
       try {
         parsed = JSON.parse(text);
       } catch {
-        throw new Error('That is not valid JSON. Choose a Gamelife .json export file.');
+        throw new Error('That is not valid JSON. Choose a Vyuha .json export file.');
       }
       const validated = validateImportPayload(parsed);
       const summary = await importBackupJson(validated, user.id);
@@ -161,7 +161,7 @@ export function DataSheet({ onClose }: DataSheetProps) {
           onClick={() => fileRef.current?.click()}
           className="min-h-[44px] w-full rounded-[8px] border border-primary/50 bg-surface-2 px-4 text-sm font-medium text-primary disabled:opacity-60"
         >
-          Import from a Gamelife export
+          Import from a Vyuha export
         </button>
 
         <button
@@ -180,7 +180,7 @@ export function DataSheet({ onClose }: DataSheetProps) {
         {showPaste ? (
           <div className="space-y-2 rounded-[8px] border border-border bg-surface-2 p-3">
             <label htmlFor="import-json-paste" className="block text-xs font-medium text-text-muted">
-              Paste the contents of a Gamelife .json export
+              Paste the contents of a Vyuha .json export
             </label>
             <textarea
               id="import-json-paste"

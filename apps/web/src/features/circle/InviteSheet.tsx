@@ -48,8 +48,8 @@ export function InviteSheet({ isDemo, onClose }: InviteSheetProps) {
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
-          title: 'Join me on Gamelife',
-          text: `Add me on Gamelife with invite code: ${formatted}`,
+          title: 'Join me on Vyuha',
+          text: `Add me on Vyuha with invite code: ${formatted}`,
         });
         return;
       } catch {

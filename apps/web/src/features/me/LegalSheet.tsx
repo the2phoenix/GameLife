@@ -51,7 +51,7 @@ export function LegalSheet({ onClose }: { onClose: () => void }) {
         {tab === 'about' ? (
           <div className="space-y-2 text-sm leading-relaxed text-text-muted">
             <p className="m-0">
-              <strong className="text-text">Gamelife</strong> is a free, offline-first web app for
+              <strong className="text-text">Vyuha</strong> is a free, offline-first web app for
               turning personal goals into daily inputs with XP, levels, streaks, and an adaptive
               hexagon.
             </p>
@@ -82,7 +82,7 @@ export function LegalSheet({ onClose }: { onClose: () => void }) {
         ) : (
           <div className="space-y-2 text-sm leading-relaxed text-text-muted">
             <p className="m-0">
-              <strong className="text-text">18+ only:</strong> Gamelife is intended for users aged
+              <strong className="text-text">18+ only:</strong> Vyuha is intended for users aged
               18 and older.
             </p>
             <p className="m-0">

@@ -64,7 +64,7 @@ export function getHttpErrorCopy(status: number | null): ErrorCopy {
       return {
         badge: 'Unavailable',
         title: 'Service is taking a breather',
-        message: 'Gamelife could not reach the server. You can keep working offline and sync later.',
+        message: 'Vyuha could not reach the server. You can keep working offline and sync later.',
         tone: 'warning',
         primaryLabel: 'Try again',
       };

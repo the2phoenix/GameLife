@@ -73,8 +73,8 @@ export default defineConfig({
             includeAssets: ['icons/apple-touch-icon.png', 'icons/icon.svg'],
             manifest: {
               id: '/',
-              name: 'Gamelife',
-              short_name: 'Gamelife',
+              name: 'Vyuha',
+              short_name: 'Vyuha',
               start_url: '/?source=pwa',
               scope: '/',
               display: 'standalone',

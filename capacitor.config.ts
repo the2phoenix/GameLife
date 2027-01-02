@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'dev.arnesh.gamelife',
-  appName: 'Gamelife',
+  appName: 'Vyuha',
   webDir: 'apps/web/dist',
   server: {
     androidScheme: 'https',

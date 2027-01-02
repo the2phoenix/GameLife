@@ -17,7 +17,7 @@ export function UpdatePrompt() {
       className="system-panel fixed right-4 bottom-20 left-4 z-50 mx-auto flex max-w-[448px] items-center justify-between gap-3 px-4 py-3"
       style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
     >
-      <p className="m-0 text-sm text-text">A new version of Gamelife is ready.</p>
+      <p className="m-0 text-sm text-text">A new version of Vyuha is ready.</p>
       <div className="flex shrink-0 items-center gap-2">
         <button
           type="button"

@@ -18,7 +18,7 @@ export function IosInstallModal({ onClose }: IosInstallModalProps) {
       >
         <div className="space-y-1">
           <h2 id="ios-install-title" className="m-0 text-lg font-semibold text-text">
-            Install Gamelife on iPhone
+            Install Vyuha on iPhone
           </h2>
           <p className="m-0 text-xs text-text-muted">
             Installing gives you full-screen mode and better offline storage.
@@ -36,7 +36,7 @@ export function IosInstallModal({ onClose }: IosInstallModalProps) {
           </li>
           <li className="flex items-start gap-3 rounded-[8px] border border-border bg-surface-2 p-3">
             <span className="numerals font-bold text-primary">3</span>
-            <span>Open Gamelife from your home screen and sign in again (Safari storage is separate).</span>
+            <span>Open Vyuha from your home screen and sign in again (Safari storage is separate).</span>
           </li>
         </ol>
 

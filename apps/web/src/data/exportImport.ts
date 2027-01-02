@@ -98,7 +98,7 @@ export function validateImportPayload(raw: unknown): GamelifeExport {
     throw new Error('Invalid export file: expected a JSON object.');
   }
   if (raw.app !== 'gamelife' || raw.version !== 1) {
-    throw new Error('Unsupported export format. Choose a Gamelife v1 JSON export.');
+    throw new Error('Unsupported export format. Choose a Vyuha v1 JSON export.');
   }
 
   const categories = Array.isArray(raw.categories) ? raw.categories : null;
@@ -159,7 +159,7 @@ export interface ImportSummary {
 }
 
 /**
- * Imports a validated Gamelife JSON export idempotently by ID, re-owning rows to targetUserId
+ * Imports a validated Vyuha JSON export idempotently by ID, re-owning rows to targetUserId
  * and queueing them for sync through normal server validation triggers.
  */
 export async function importBackupJson(

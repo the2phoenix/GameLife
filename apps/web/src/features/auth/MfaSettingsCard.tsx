@@ -26,7 +26,7 @@ export function MfaSettingsCard() {
 
     const { data, error: enrollError } = await supabase.auth.mfa.enroll({
       factorType: 'totp',
-      friendlyName: 'Gamelife Authenticator',
+      friendlyName: 'Vyuha Authenticator',
     });
 
     if (enrollError || !data) {

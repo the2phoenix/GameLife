@@ -167,7 +167,7 @@ export function AuthScreen() {
       <section className="system-panel space-y-5 p-6">
         <div className="flex flex-col items-center gap-2 text-center">
           <HexLogo className="h-10 w-10" />
-          <h1 className="m-0 text-2xl font-semibold tracking-wide text-text">GAMELIFE</h1>
+          <h1 className="m-0 text-2xl font-semibold tracking-wide text-text">VYUHA</h1>
           <p className="m-0 text-sm text-text-muted">
             {mode === 'signin'
               ? 'Sign in to continue your plan.'

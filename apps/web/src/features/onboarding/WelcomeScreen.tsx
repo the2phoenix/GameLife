@@ -13,7 +13,7 @@ export function WelcomeScreen({ onGetStarted, onTryDemo }: WelcomeScreenProps) {
           <div style={{ filter: 'drop-shadow(0 0 12px rgb(61 169 255 / 0.35))' }}>
             <HexLogo className="h-14 w-14" />
           </div>
-          <h1 className="m-0 text-3xl font-semibold tracking-widest text-text">GAMELIFE</h1>
+          <h1 className="m-0 text-3xl font-semibold tracking-widest text-text">VYUHA</h1>
           <p className="m-0 max-w-[280px] text-sm leading-relaxed text-text-muted">
             Turn your goals into a game you actually play. Log daily inputs in seconds, stay
             consistent, and keep goals private.

@@ -23,7 +23,7 @@ export function AppShell() {
       >
         <div className="flex items-center gap-2">
           <HexLogo className="h-6 w-6" />
-          <span className="text-base font-semibold tracking-wide text-text">GAMELIFE</span>
+          <span className="text-base font-semibold tracking-wide text-text">VYUHA</span>
           {isDemo ? (
             <span className="numerals rounded bg-warning/20 px-1.5 py-0.5 text-[10px] font-bold text-warning">
               DEMO

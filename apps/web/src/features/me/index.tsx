@@ -311,7 +311,7 @@ export function MePage() {
       ) : null}
 
       <p className="numerals m-0 pb-2 text-center text-[11px] text-text-muted">
-        About · Gamelife {buildInfo.hash}
+        About · Vyuha {buildInfo.hash}
         {buildInfo.builtAt ? ` · ${buildInfo.builtAt.slice(0, 16).replace('T', ' ')} UTC` : ''}
       </p>
     </section>
