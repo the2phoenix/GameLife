@@ -10,6 +10,12 @@ export function AppShell() {
 
   return (
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-[480px] flex-col bg-bg">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-[8px] focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-bg"
+      >
+        Skip to main content
+      </a>
       <header
         className="flex items-center justify-between gap-2 border-b border-border bg-surface/80 px-4 py-2 backdrop-blur"
         style={{ paddingTop: 'calc(0.5rem + env(safe-area-inset-top))' }}
@@ -37,6 +43,7 @@ export function AppShell() {
       </header>
 
       <main
+        id="main-content"
         className="flex-1 px-4 pt-4"
         style={{ paddingBottom: 'calc(5.5rem + env(safe-area-inset-bottom))' }}
       >

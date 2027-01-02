@@ -25,8 +25,14 @@
     font-family: var(--font-sans);
     min-height: 100dvh;
     margin: 0;
+    overscroll-behavior-y: contain;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
   }
 
   /* Prevent iOS Safari auto-zoom on form controls */
@@ -166,6 +172,13 @@
 
 .anim-glow-pulse {
   animation: gl-glow-pulse 1.4s ease-in-out infinite;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --color-border: #4a6394;
+    --color-text-muted: #b8c6e6;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

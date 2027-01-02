@@ -12,6 +12,7 @@ import {
 import { computeStreak } from '../../core/progress';
 import { db } from '../../data/db';
 import { recordEvent, voidEvent } from '../../data/eventLog';
+import { triggerHaptic } from '../../data/prefs';
 import { supabase } from '../../data/supabase';
 import { useSync } from '../../data/useSync';
 import type {
@@ -207,6 +208,7 @@ export function TodayPage() {
         const xpDelta = afterSummary.cappedXp - beforeSummary.cappedXp;
 
         triggerPulse(trackable.id, xpDelta, trackable.kind);
+        triggerHaptic(afterSummary.counted && !beforeSummary.counted ? [18, 40, 24] : 16);
         setToast({
           id: crypto.randomUUID(),
           label: `${trackable.name} logged`,
