@@ -27,6 +27,7 @@ describe('data mappers', () => {
     });
     expect(remote.user_id).toBe('u1');
     expect(remote.sort_order).toBe(3);
+    expect(remote.created_at).toBeUndefined();
 
     const local = categoryFromRemote({ ...remote, updated_at: '2027-01-01T00:00:00Z' });
     expect(local.userId).toBe('u1');
@@ -56,6 +57,7 @@ describe('data mappers', () => {
       createdAt: '2027-01-01T00:00:00Z',
       updatedAt: '2027-01-01T00:00:00Z',
     });
+    expect(tkRemote.created_at).toBe('2027-01-01T00:00:00Z');
     const tk = trackableFromRemote({
       ...tkRemote,
       created_at: '2027-01-01T00:00:00Z',

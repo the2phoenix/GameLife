@@ -6,6 +6,7 @@ import { ACHIEVEMENT_BY_KEY } from '../../core/achievements';
 import {
   computeDaySummary,
   computeLocalDate,
+  isScheduledOnDate,
   tierLabel,
   xpBoundsForLevel,
 } from '../../core/engine';
@@ -304,7 +305,21 @@ export function TodayPage() {
     month: 'short',
   });
 
-  const visibleTrackables = badDayMode ? trackables.filter((tk) => tk.isCore) : trackables;
+  // Show only trackables whose created_at local date is <= today and that are scheduled today
+  // (future-dated items stay hidden until their start date and do not affect streaks).
+  const activeTodayTrackables = useMemo(
+    () =>
+      trackables.filter((tk) => {
+        const createdLocal = computeLocalDate(new Date(tk.createdAt), timeZone);
+        if (createdLocal > todayLocal) return false;
+        return isScheduledOnDate(tk.schedule, todayLocal);
+      }),
+    [timeZone, todayLocal, trackables],
+  );
+
+  const visibleTrackables = badDayMode
+    ? activeTodayTrackables.filter((tk) => tk.isCore)
+    : activeTodayTrackables;
 
   return (
     <section className="anim-fade-in space-y-4">

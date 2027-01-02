@@ -95,6 +95,8 @@ export function trackableToRemote(row: TrackableRow): DbRecord {
     is_core: row.isCore,
     schedule: row.schedule,
     archived: row.archived,
+    // Optional created_at passthrough for trackables only (preserves future start dates on import).
+    ...(row.createdAt ? { created_at: row.createdAt } : {}),
   };
 }
 

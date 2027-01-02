@@ -44,6 +44,47 @@ describe('export and import helpers', () => {
     expect(() => validateImportPayload(null)).toThrow();
   });
 
+  it('validates optional createdAt on trackables only', () => {
+    const valid = validateImportPayload({
+      app: 'gamelife',
+      version: 1,
+      exportedAt: '2027-01-02T00:00:00Z',
+      categories: [{ id: '10000000-0000-0000-0000-000000000001', name: 'Business' }],
+      goals: [],
+      trackables: [
+        {
+          id: '20000000-0000-0000-0000-000000000001',
+          categoryId: '10000000-0000-0000-0000-000000000001',
+          name: 'Messages sent',
+          createdAt: '2027-01-11T06:00:00.000Z',
+        },
+      ],
+      events: [],
+      reviews: [],
+    });
+    expect(valid.trackables[0]?.createdAt).toBe('2027-01-11T06:00:00.000Z');
+
+    expect(() =>
+      validateImportPayload({
+        app: 'gamelife',
+        version: 1,
+        exportedAt: '2027-01-02T00:00:00Z',
+        categories: [{ id: '10000000-0000-0000-0000-000000000001', name: 'Business' }],
+        goals: [],
+        trackables: [
+          {
+            id: '20000000-0000-0000-0000-000000000001',
+            categoryId: '10000000-0000-0000-0000-000000000001',
+            name: 'Bad date',
+            createdAt: 'not-a-date',
+          },
+        ],
+        events: [],
+        reviews: [],
+      }),
+    ).toThrow(/createdAt/i);
+  });
+
   it('enforces the 20,000 event import cap', () => {
     const tooMany = Array.from({ length: MAX_IMPORT_EVENTS + 1 }, (_, i) => ({
       id: `00000000-${i}`,

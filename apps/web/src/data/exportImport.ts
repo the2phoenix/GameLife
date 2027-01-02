@@ -128,6 +128,13 @@ export function validateImportPayload(raw: unknown): GamelifeExport {
     if (!isObject(item) || !isUuidLike(item.id) || !isUuidLike(item.categoryId) || typeof item.name !== 'string') {
       throw new Error('Export contains an invalid trackable row.');
     }
+    if (
+      item.createdAt !== undefined &&
+      item.createdAt !== null &&
+      (typeof item.createdAt !== 'string' || Number.isNaN(Date.parse(item.createdAt)))
+    ) {
+      throw new Error('Export contains an invalid trackable createdAt date.');
+    }
   }
   for (const item of events) {
     if (!isObject(item) || !isUuidLike(item.id) || !isUuidLike(item.trackableId) || typeof item.value !== 'number') {
@@ -163,7 +170,12 @@ export async function importBackupJson(
 
   const categories = payload.categories.map((c) => ({ ...c, userId: targetUserId, updatedAt: now }));
   const goals = payload.goals.map((g) => ({ ...g, userId: targetUserId, updatedAt: now }));
-  const trackables = payload.trackables.map((t) => ({ ...t, userId: targetUserId, updatedAt: now }));
+  const trackables = payload.trackables.map((t) => ({
+    ...t,
+    userId: targetUserId,
+    createdAt: typeof t.createdAt === 'string' && !Number.isNaN(Date.parse(t.createdAt)) ? t.createdAt : now,
+    updatedAt: now,
+  }));
   const reviews = payload.reviews.map((r) => ({ ...r, userId: targetUserId, updatedAt: now }));
 
   const existingEventIds = new Set(await db.events.toCollection().primaryKeys());
