@@ -20,6 +20,40 @@ export function DataSheet({ onClose }: DataSheetProps) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [showPaste, setShowPaste] = useState(false);
+  const [pastedJson, setPastedJson] = useState('');
+
+  async function runImportFromText(text: string) {
+    if (!user) {
+      setError('Sign in to import a Gamelife export.');
+      return;
+    }
+
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+
+    try {
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        throw new Error('That is not valid JSON. Choose a Gamelife .json export file.');
+      }
+      const validated = validateImportPayload(parsed);
+      const summary = await importBackupJson(validated, user.id);
+      setNotice(
+        `Imported ${summary.categories} categories, ${summary.goals} goals, ${summary.trackables} trackables, ${summary.events} new events, and ${summary.reviews} reviews.`,
+      );
+      setPastedJson('');
+      setShowPaste(false);
+      void syncNow(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not import that file.');
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function handleExportJson() {
     setBusy(true);
@@ -60,25 +94,13 @@ export function DataSheet({ onClose }: DataSheetProps) {
   async function handleImportChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = '';
-    if (!file || !user) return;
-
-    setBusy(true);
-    setError(null);
-    setNotice(null);
+    if (!file) return;
 
     try {
       const text = await file.text();
-      const parsed: unknown = JSON.parse(text);
-      const validated = validateImportPayload(parsed);
-      const summary = await importBackupJson(validated, user.id);
-      setNotice(
-        `Imported ${summary.categories} categories, ${summary.goals} goals, ${summary.trackables} trackables, ${summary.events} new events, and ${summary.reviews} reviews.`,
-      );
-      void syncNow(false);
+      await runImportFromText(text);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not import that file.');
-    } finally {
-      setBusy(false);
+      setError(err instanceof Error ? err.message : 'Could not read that file.');
     }
   }
 
@@ -92,7 +114,7 @@ export function DataSheet({ onClose }: DataSheetProps) {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="system-panel anim-slide-up w-full max-w-[480px] space-y-3 rounded-b-none border-b-0 p-5"
+        className="system-panel anim-slide-up max-h-[90dvh] w-full max-w-[480px] space-y-3 overflow-y-auto rounded-b-none border-b-0 p-5"
         style={{ paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom))' }}
       >
         <div className="flex items-center justify-between gap-2">
@@ -130,7 +152,6 @@ export function DataSheet({ onClose }: DataSheetProps) {
         <input
           ref={fileRef}
           type="file"
-          accept="application/json,.json"
           onChange={(e) => void handleImportChange(e)}
           className="hidden"
         />
@@ -142,6 +163,44 @@ export function DataSheet({ onClose }: DataSheetProps) {
         >
           Import from a Gamelife export
         </button>
+
+        <button
+          type="button"
+          disabled={busy}
+          aria-expanded={showPaste}
+          onClick={() => {
+            setShowPaste((open) => !open);
+            setError(null);
+          }}
+          className="min-h-[44px] w-full rounded-[8px] border border-border bg-transparent px-4 text-xs font-medium text-text-muted disabled:opacity-60"
+        >
+          {showPaste ? 'Hide paste box' : 'Or paste JSON instead'}
+        </button>
+
+        {showPaste ? (
+          <div className="space-y-2 rounded-[8px] border border-border bg-surface-2 p-3">
+            <label htmlFor="import-json-paste" className="block text-xs font-medium text-text-muted">
+              Paste the contents of a Gamelife .json export
+            </label>
+            <textarea
+              id="import-json-paste"
+              value={pastedJson}
+              onChange={(e) => setPastedJson(e.target.value)}
+              rows={5}
+              placeholder='{"app":"gamelife","version":1,...}'
+              spellCheck={false}
+              className="w-full rounded-[8px] border border-border bg-bg p-2 font-mono text-xs text-text focus:border-primary focus:outline-none"
+            />
+            <button
+              type="button"
+              disabled={busy || pastedJson.trim().length === 0}
+              onClick={() => void runImportFromText(pastedJson)}
+              className="min-h-[44px] w-full rounded-[8px] bg-primary px-4 text-sm font-semibold text-bg disabled:opacity-60"
+            >
+              Import pasted JSON
+            </button>
+          </div>
+        ) : null}
 
         <p className="m-0 text-center text-xs text-text-muted">
           Import is safe to repeat (idempotent by event ID, max 20,000 events).
