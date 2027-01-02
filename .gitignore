@@ -37,3 +37,10 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Android / TWA builds and signing keys (never commit)
+android/
+*.keystore
+*.jks
+*.apk
+*.aab

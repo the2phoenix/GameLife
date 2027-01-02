@@ -1,0 +1,39 @@
+{
+  "packageId": "dev.arnesh.gamelife",
+  "host": "gamelife.thephoenixoff.workers.dev",
+  "name": "Gamelife",
+  "launcherName": "Gamelife",
+  "display": "standalone",
+  "themeColor": "#05070D",
+  "themeColorDark": "#05070D",
+  "navigationColor": "#05070D",
+  "navigationColorDark": "#05070D",
+  "navigationDividerColor": "#05070D",
+  "navigationDividerColorDark": "#05070D",
+  "backgroundColor": "#05070D",
+  "enableNotifications": false,
+  "startUrl": "/?source=pwa",
+  "iconUrl": "https://gamelife.thephoenixoff.workers.dev/icons/icon-512.png",
+  "maskableIconUrl": "https://gamelife.thephoenixoff.workers.dev/icons/maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "../keys/gamelife.keystore",
+    "alias": "gamelife"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://gamelife.thephoenixoff.workers.dev/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "minSdkVersion": 21,
+  "orientation": "portrait",
+  "fingerprints": []
+}
