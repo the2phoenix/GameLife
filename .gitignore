@@ -25,6 +25,7 @@ test-results/
 # Local docs and seed plans (keep on disk, do not publish)
 docs/
 seed/
+apps/web/src/core/arneshSeed.test.ts
 
 # Logs and OS files
 *.log
