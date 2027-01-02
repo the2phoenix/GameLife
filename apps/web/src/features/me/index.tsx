@@ -4,6 +4,7 @@ import { ACHIEVEMENTS_CATALOG, evaluateAchievementKeys } from '../../core/achiev
 import { computeLocalDate, liveEventsFor, xpBoundsForLevel } from '../../core/engine';
 import { computeCategoryScores, computeStreak } from '../../core/progress';
 import { db } from '../../data/db';
+import { useSync } from '../../data/useSync';
 import type {
   CategoryRow,
   DayResultRow,
@@ -17,25 +18,28 @@ import type {
 import { MfaSettingsCard, useAuth } from '../auth';
 import { updateGlobalVisibility } from '../circle/leaderboardApi';
 import { IosInstallModal, TourOverlay } from '../onboarding';
+import { computeWeeklyReviewFacts } from '../progress/reviewStats';
+import { WeeklyReviewSheet } from '../progress/WeeklyReviewSheet';
+import { DataSheet } from './DataSheet';
+import { DeleteAccountSheet } from './DeleteAccountSheet';
+import { LegalSheet } from './LegalSheet';
+import { SettingsSheet } from './SettingsSheet';
 
 export function MePage() {
   const { user, profile, isDemo, exitDemo, refreshProfile, signOut } = useAuth();
+  const { syncNow } = useSync();
+
   const [showTour, setShowTour] = useState(false);
   const [showIosInstall, setShowIosInstall] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [showData, setShowData] = useState(false);
+  const [showLegal, setShowLegal] = useState(false);
+  const [showDelete, setShowDelete] = useState(false);
+  const [showReview, setShowReview] = useState(false);
   const [visibilityBusy, setVisibilityBusy] = useState(false);
 
-  async function toggleGlobalLeaderboard() {
-    if (!user || !profile || isDemo) return;
-    setVisibilityBusy(true);
-    try {
-      await updateGlobalVisibility(user.id, !profile.show_on_global);
-      await refreshProfile();
-    } finally {
-      setVisibilityBusy(false);
-    }
-  }
-
   const timeZone = profile?.timezone ?? 'UTC';
+  const weekStart = profile?.week_start ?? 1;
   const todayLocal = computeLocalDate(new Date(), timeZone);
 
   const stats = useLiveQuery(() => db.stats.get('self'), [], undefined as UserStatsRow | undefined);
@@ -94,6 +98,22 @@ export function MePage() {
     }
     return map;
   }, [isDemo, previewKeys, serverAchievements]);
+
+  const reviewFacts = useMemo(
+    () => computeWeeklyReviewFacts(categories, trackables, events, todayLocal, timeZone, weekStart),
+    [categories, events, timeZone, todayLocal, trackables, weekStart],
+  );
+
+  async function toggleGlobalLeaderboard() {
+    if (!user || !profile || isDemo) return;
+    setVisibilityBusy(true);
+    try {
+      await updateGlobalVisibility(user.id, !profile.show_on_global);
+      await refreshProfile();
+    } finally {
+      setVisibilityBusy(false);
+    }
+  }
 
   const nickname = profile?.nickname ?? 'Me';
   const initials = nickname.slice(0, 2).toUpperCase();
@@ -175,6 +195,30 @@ export function MePage() {
         </div>
       </div>
 
+      <div className="system-panel divide-y divide-border overflow-hidden">
+        {[
+          { label: 'Weekly reviews', onClick: () => setShowReview(true), meta: `${reviews.length}` },
+          { label: 'Settings', onClick: () => setShowSettings(true), meta: timeZone },
+          { label: 'Export / Import', onClick: () => setShowData(true), meta: 'JSON · CSV' },
+          { label: 'Replay quick tour', onClick: () => setShowTour(true), meta: '' },
+          { label: 'iPhone install guide', onClick: () => setShowIosInstall(true), meta: '' },
+          { label: 'About · Privacy · Terms', onClick: () => setShowLegal(true), meta: '' },
+        ].map((item) => (
+          <button
+            key={item.label}
+            type="button"
+            onClick={item.onClick}
+            className="flex min-h-[52px] w-full items-center justify-between gap-2 px-4 text-left text-sm font-medium text-text hover:bg-surface-2/60"
+          >
+            <span>{item.label}</span>
+            <span className="flex items-center gap-2 text-xs text-text-muted">
+              {item.meta ? <span className="numerals">{item.meta}</span> : null}
+              <span aria-hidden="true">›</span>
+            </span>
+          </button>
+        ))}
+      </div>
+
       {!isDemo ? (
         <div className="system-panel flex items-center justify-between gap-3 p-4">
           <div className="min-w-0">
@@ -203,26 +247,8 @@ export function MePage() {
       {!isDemo ? <MfaSettingsCard /> : null}
 
       <div className="system-panel space-y-2.5 p-4">
-        <h2 className="m-0 text-base font-semibold text-text">Help & install guide</h2>
-        <button
-          type="button"
-          onClick={() => setShowTour(true)}
-          className="min-h-[44px] w-full rounded-[8px] border border-border bg-surface-2 px-4 text-sm font-medium text-text hover:border-primary/50"
-        >
-          Replay quick tour
-        </button>
-        <button
-          type="button"
-          onClick={() => setShowIosInstall(true)}
-          className="min-h-[44px] w-full rounded-[8px] border border-border bg-surface-2 px-4 text-sm font-medium text-text hover:border-primary/50"
-        >
-          iPhone install instructions
-        </button>
-      </div>
-
-      <div className="system-panel space-y-2.5 p-4">
         <h2 className="m-0 text-base font-semibold text-text">
-          {isDemo ? 'Demo mode' : 'Sessions'}
+          {isDemo ? 'Demo mode' : 'Sessions & account'}
         </h2>
         {isDemo ? (
           <button
@@ -255,12 +281,32 @@ export function MePage() {
             >
               Log out everywhere
             </button>
+            <button
+              type="button"
+              onClick={() => setShowDelete(true)}
+              className="min-h-[44px] w-full rounded-[8px] border border-danger/40 bg-transparent px-4 text-sm font-medium text-danger"
+            >
+              Delete account
+            </button>
           </>
         )}
       </div>
 
       {showTour ? <TourOverlay onDone={() => setShowTour(false)} /> : null}
       {showIosInstall ? <IosInstallModal onClose={() => setShowIosInstall(false)} /> : null}
+      {showSettings ? <SettingsSheet onClose={() => setShowSettings(false)} /> : null}
+      {showData ? <DataSheet onClose={() => setShowData(false)} /> : null}
+      {showLegal ? <LegalSheet onClose={() => setShowLegal(false)} /> : null}
+      {showDelete ? <DeleteAccountSheet onClose={() => setShowDelete(false)} /> : null}
+      {showReview && user ? (
+        <WeeklyReviewSheet
+          userId={user.id}
+          facts={reviewFacts}
+          history={reviews}
+          onSaved={() => void syncNow(false)}
+          onClose={() => setShowReview(false)}
+        />
+      ) : null}
     </section>
   );
 }
