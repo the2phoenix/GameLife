@@ -1,15 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import seed from '../../../../seed/arnesh-plan.json';
-import { validateImportPayload } from '../data/exportImport';
+import { validateImportPayload, type GamelifeExport } from '../data/exportImport';
 import { computeDaySummary, computeLocalDate, isScheduledOnDate } from './engine';
 import { computeCategoryScores } from './progress';
 import type { CategoryRow, GoalRow, TrackableRow } from '../data/types';
 
+// seed/ is gitignored; load it optionally so local runs validate the file while CI skips cleanly.
+const seedModules = import.meta.glob<GamelifeExport>('../../../../seed/arnesh-plan.json', {
+  eager: true,
+  import: 'default',
+});
+const seed = Object.values(seedModules)[0];
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-describe('seed/arnesh-plan.json validation', () => {
+describe.skipIf(!seed)('seed/arnesh-plan.json validation', () => {
+  const getSeed = () => {
+    if (!seed) throw new Error('seed/arnesh-plan.json not present');
+    return seed;
+  };
+
   it('passes Gamelife v1 import validation with zero events and zero reviews', () => {
-    const validated = validateImportPayload(seed);
+    const validated = validateImportPayload(getSeed());
     expect(validated.app).toBe('gamelife');
     expect(validated.version).toBe(1);
     expect(validated.events).toHaveLength(0);
@@ -17,9 +28,10 @@ describe('seed/arnesh-plan.json validation', () => {
   });
 
   it('defines 7 unique categories (colours 0-6) and valid UUID links', () => {
-    const categories = seed.categories as CategoryRow[];
-    const goals = seed.goals as GoalRow[];
-    const trackables = seed.trackables as TrackableRow[];
+    const currentSeed = getSeed();
+    const categories = currentSeed.categories as CategoryRow[];
+    const goals = currentSeed.goals as GoalRow[];
+    const trackables = currentSeed.trackables as TrackableRow[];
 
     expect(categories.length).toBeGreaterThanOrEqual(3);
     expect(categories.length).toBeLessThanOrEqual(8);
@@ -54,8 +66,9 @@ describe('seed/arnesh-plan.json validation', () => {
   });
 
   it('enforces floor <= target <= stretch, value ranges, weights, core set, schedules, and start dates', () => {
-    const trackables = seed.trackables as TrackableRow[];
-    const goals = seed.goals as GoalRow[];
+    const currentSeed = getSeed();
+    const trackables = currentSeed.trackables as TrackableRow[];
+    const goals = currentSeed.goals as GoalRow[];
     expect(trackables).toHaveLength(18);
     expect(goals).toHaveLength(11);
 
@@ -169,10 +182,11 @@ describe('seed/arnesh-plan.json validation', () => {
   });
 
   it('contains no finance/loan/debt/salary terms and no family terms in categories or goals', () => {
+    const currentSeed = getSeed();
     const allText = JSON.stringify({
-      categories: seed.categories.map((c) => c.name),
-      goals: seed.goals.map((g) => ({ title: g.title, doneWhen: g.doneWhen })),
-      trackables: seed.trackables.map((t) => t.name),
+      categories: currentSeed.categories.map((c) => c.name),
+      goals: currentSeed.goals.map((g) => ({ title: g.title, doneWhen: g.doneWhen })),
+      trackables: currentSeed.trackables.map((t) => t.name),
     }).toLowerCase();
 
     for (const forbidden of ['loan', 'debt', 'salary', 'finance', 'money']) {
@@ -180,15 +194,16 @@ describe('seed/arnesh-plan.json validation', () => {
     }
 
     const categoryAndGoalText = JSON.stringify({
-      categories: seed.categories.map((c) => c.name),
-      goals: seed.goals.map((g) => ({ title: g.title, doneWhen: g.doneWhen })),
+      categories: currentSeed.categories.map((c) => c.name),
+      goals: currentSeed.goals.map((g) => ({ title: g.title, doneWhen: g.doneWhen })),
     }).toLowerCase();
     expect(categoryAndGoalText).not.toContain('family');
   });
 
   it('shows exact items on Sat 2 Jan and Sun 3 Jan, preserves streak, and calibrates 7 axes', () => {
-    const categories = seed.categories as CategoryRow[];
-    const trackables = seed.trackables as TrackableRow[];
+    const currentSeed = getSeed();
+    const categories = currentSeed.categories as CategoryRow[];
+    const trackables = currentSeed.trackables as TrackableRow[];
 
     const visibleOnDate = (dateStr: string) =>
       trackables

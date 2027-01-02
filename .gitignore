@@ -22,8 +22,9 @@ playwright-report/
 test-results/
 .lighthouseci/
 
-# Local docs (keep on disk, do not publish)
+# Local docs and seed plans (keep on disk, do not publish)
 docs/
+seed/
 
 # Logs and OS files
 *.log
