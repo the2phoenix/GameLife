@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { CATEGORY_COLORS } from '../../core/constants';
+import { ACHIEVEMENT_BY_KEY } from '../../core/achievements';
 import {
   computeDaySummary,
   computeLocalDate,
@@ -11,6 +12,7 @@ import {
 import { computeStreak } from '../../core/progress';
 import { db } from '../../data/db';
 import { recordEvent, voidEvent } from '../../data/eventLog';
+import { supabase } from '../../data/supabase';
 import { useSync } from '../../data/useSync';
 import type {
   CategoryRow,
@@ -18,6 +20,7 @@ import type {
   LogEventRow,
   OutboxRow,
   TrackableRow,
+  UserAchievementRow,
   UserStatsRow,
 } from '../../data/types';
 import { CategoryIcon } from '../../ui/components/CategoryIcons';
@@ -108,6 +111,11 @@ export function TodayPage() {
   const outbox = useLiveQuery(() => db.outbox.toArray(), [], [] as OutboxRow[]);
   const stats = useLiveQuery(() => db.stats.get('self'), [], undefined as UserStatsRow | undefined);
   const dayResults = useLiveQuery(() => db.dayResults.toArray(), [], [] as DayResultRow[]);
+  const unseenAchievements = useLiveQuery(
+    () => db.achievements.filter((a) => !a.seen).toArray(),
+    [],
+    [] as UserAchievementRow[],
+  );
 
   const daySummary = useMemo(
     () => computeDaySummary(trackables, events, todayLocal, timeZone),
@@ -275,6 +283,19 @@ export function TodayPage() {
     [syncNow, user],
   );
 
+  const handleMarkAchievementsSeen = useCallback(async () => {
+    const keys = unseenAchievements.map((a) => a.key);
+    if (keys.length === 0) return;
+    await db.transaction('rw', db.achievements, async () => {
+      for (const a of unseenAchievements) {
+        await db.achievements.put({ ...a, seen: true });
+      }
+    });
+    if (supabase) {
+      await supabase.rpc('mark_achievements_seen');
+    }
+  }, [unseenAchievements]);
+
   const todayDisplay = new Date().toLocaleDateString(undefined, {
     weekday: 'short',
     day: 'numeric',
@@ -354,6 +375,31 @@ export function TodayPage() {
           </button>
         </div>
       </div>
+
+      {unseenAchievements.length > 0 ? (
+        <div
+          role="status"
+          className="system-panel anim-slide-up flex items-center justify-between gap-3 border-accent/50 p-3.5"
+        >
+          <div className="min-w-0">
+            <p className="m-0 text-sm font-semibold text-accent">
+              ★ New achievement{unseenAchievements.length > 1 ? 's' : ''} unlocked
+            </p>
+            <p className="m-0 truncate text-xs text-text-muted">
+              {unseenAchievements
+                .map((a) => ACHIEVEMENT_BY_KEY.get(a.key)?.name ?? a.key)
+                .join(' · ')}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void handleMarkAchievementsSeen()}
+            className="min-h-[40px] shrink-0 rounded-[8px] border border-accent/50 bg-surface-2 px-3 text-xs font-semibold text-accent"
+          >
+            Dismiss
+          </button>
+        </div>
+      ) : null}
 
       {recoveryOpen ? (
         <div
