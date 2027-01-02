@@ -1,5 +1,6 @@
 import { createContext, useCallback, useEffect, useState, type ReactNode } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
+import { clearLocalData } from '../../data/db';
 import { isSupabaseConfigured, supabase } from '../../data/supabase';
 
 export interface Profile {
@@ -21,7 +22,7 @@ export interface AuthContextValue {
   mfaEnrolled: boolean;
   refreshProfile: () => Promise<void>;
   refreshAal: () => Promise<void>;
-  signOut: (scope?: 'local' | 'global') => Promise<void>;
+  signOut: (scope?: 'local' | 'global', clearLocal?: boolean) => Promise<void>;
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -119,11 +120,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await loadProfile(session, mfaPending);
   }, [loadAal, loadProfile, session]);
 
-  const signOut = useCallback(async (scope: 'local' | 'global' = 'local') => {
+  const signOut = useCallback(async (scope: 'local' | 'global' = 'local', clearLocal = false) => {
     if (!supabase) {
       return;
     }
     await supabase.auth.signOut({ scope });
+    if (clearLocal) {
+      await clearLocalData();
+    }
     setSession(null);
     setProfile(null);
     setNeedsMfa(false);
