@@ -14,9 +14,20 @@
     "typecheck": "npm run typecheck --workspace=apps/web",
     "test": "npm run test --workspace=apps/web",
     "audit:high": "npm audit --audit-level=high",
-    "check:assetlinks": "node scripts/check-assetlinks.mjs"
+    "check:assetlinks": "node scripts/check-assetlinks.mjs",
+    "android:build": "node scripts/android-build.mjs"
   },
   "engines": {
     "node": ">=20"
+  },
+  "dependencies": {
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/browser": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/status-bar": "^9.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1"
   }
 }

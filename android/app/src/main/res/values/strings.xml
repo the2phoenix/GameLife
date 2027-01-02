@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Gamelife</string>
+    <string name="title_activity_main">Gamelife</string>
+    <string name="package_name">dev.arnesh.gamelife</string>
+    <string name="custom_url_scheme">dev.arnesh.gamelife</string>
+</resources>

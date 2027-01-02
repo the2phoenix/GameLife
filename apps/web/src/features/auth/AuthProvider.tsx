@@ -1,7 +1,10 @@
 import { createContext, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { App as CapacitorApp } from '@capacitor/app';
+import { Browser } from '@capacitor/browser';
 import type { Session, User } from '@supabase/supabase-js';
 import { clearLocalData } from '../../data/db';
 import { isSupabaseConfigured, supabase } from '../../data/supabase';
+import { extractAuthCode, isNativePlatform } from '../../platform';
 import { DEMO_USER_ID, seedDemoData } from '../onboarding/demoSeed';
 import { detectTimezone } from './validation';
 
@@ -145,6 +148,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       subscription.unsubscribe();
     };
   }, [isDemo, syncState]);
+
+  useEffect(() => {
+    if (isDemo || !supabase || !isNativePlatform()) {
+      return;
+    }
+
+    const client = supabase;
+    let active = true;
+    let removeListener: (() => Promise<void>) | undefined;
+
+    void CapacitorApp.addListener('appUrlOpen', async ({ url }) => {
+      const code = extractAuthCode(url);
+      if (!code || !active) {
+        return;
+      }
+      void Browser.close().catch(() => undefined);
+      await client.auth.exchangeCodeForSession(code);
+    }).then((handle) => {
+      if (active) {
+        removeListener = () => handle.remove();
+      } else {
+        void handle.remove();
+      }
+    });
+
+    return () => {
+      active = false;
+      if (removeListener) {
+        void removeListener();
+      }
+    };
+  }, [isDemo]);
 
   const startDemo = useCallback(async () => {
     setLoading(true);

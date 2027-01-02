@@ -38,8 +38,15 @@ Thumbs.db
 !.vscode/extensions.json
 .idea/
 
-# Android / TWA builds and signing keys (never commit)
-android/
+# Android / TWA builds and signing keys (commit android/ project, never build artifacts or keys)
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+android/capacitor-cordova-android-plugins/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
 *.keystore
 *.jks
 *.apk

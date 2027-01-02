@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom';
 import { useAuth } from '../../features/auth';
+import { isMobileBuild, shouldUseServiceWorker } from '../../platform';
 import { HexLogo } from './Icons';
 import { SyncChip } from './SyncChip';
 import { TabBar } from './TabBar';
@@ -50,7 +51,7 @@ export function AppShell() {
         <Outlet />
       </main>
 
-      <UpdatePrompt />
+      {shouldUseServiceWorker(isMobileBuild()) ? <UpdatePrompt /> : null}
       <TabBar />
     </div>
   );

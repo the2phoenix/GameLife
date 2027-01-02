@@ -5,6 +5,7 @@ import { computeLocalDate, liveEventsFor, xpBoundsForLevel } from '../../core/en
 import { computeCategoryScores, computeStreak } from '../../core/progress';
 import { db } from '../../data/db';
 import { useSync } from '../../data/useSync';
+import { getBuildInfo } from '../../platform';
 import type {
   CategoryRow,
   DayResultRow,
@@ -117,6 +118,7 @@ export function MePage() {
 
   const nickname = profile?.nickname ?? 'Me';
   const initials = nickname.slice(0, 2).toUpperCase();
+  const buildInfo = getBuildInfo();
 
   return (
     <section className="anim-fade-in space-y-4">
@@ -307,6 +309,11 @@ export function MePage() {
           onClose={() => setShowReview(false)}
         />
       ) : null}
+
+      <p className="numerals m-0 pb-2 text-center text-[11px] text-text-muted">
+        About · Gamelife {buildInfo.hash}
+        {buildInfo.builtAt ? ` · ${buildInfo.builtAt.slice(0, 16).replace('T', ' ')} UTC` : ''}
+      </p>
     </section>
   );
 }

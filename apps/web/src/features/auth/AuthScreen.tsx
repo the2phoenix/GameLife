@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react';
+import { Browser } from '@capacitor/browser';
 import { supabase } from '../../data/supabase';
+import { getAuthRedirectUrl, isNativePlatform } from '../../platform';
 import { HexLogo } from '../../ui/components/Icons';
 import { isPasswordBreached } from './hibp';
 import { TurnstileWidget } from './TurnstileWidget';
@@ -34,10 +36,31 @@ export function AuthScreen() {
     }
     setBusy(true);
     setError(null);
+    const native = isNativePlatform();
+    const redirectTo = getAuthRedirectUrl(native, window.location.origin);
+
+    if (native) {
+      const { data, error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo,
+          skipBrowserRedirect: true,
+        },
+      });
+      if (oauthError || !data?.url) {
+        setError('Could not start Google sign-in. Try again.');
+        setBusy(false);
+        return;
+      }
+      await Browser.open({ url: data.url });
+      setBusy(false);
+      return;
+    }
+
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: window.location.origin,
+        redirectTo,
       },
     });
     if (oauthError) {

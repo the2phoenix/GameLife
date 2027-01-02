@@ -6,6 +6,9 @@ import '@fontsource/jetbrains-mono/latin-700.css';
 import './ui/index.css';
 import { App } from './App';
 import { ErrorBoundary } from './features/errors';
+import { initNativeStatusBar } from './platform';
+
+void initNativeStatusBar();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
