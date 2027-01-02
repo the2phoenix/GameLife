@@ -75,7 +75,9 @@ export function AxisDetailSheet({ axis, onClose }: AxisDetailSheetProps) {
                   />
                 </div>
                 <p className="numerals m-0 text-[11px] text-text-muted">
-                  {item.scheduledDays} scheduled days · {item.xp} XP total
+                  {item.scheduledDays === 0
+                    ? `Rest day / unscheduled so far · ${item.xp} XP total`
+                    : `${item.scheduledDays} scheduled day${item.scheduledDays === 1 ? '' : 's'} · ${item.xp} XP total`}
                 </p>
               </div>
             ))

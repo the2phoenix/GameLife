@@ -119,7 +119,8 @@ export function LineGraphView({ trackables, events, todayLocal, timeZone }: Line
   if (numberTrackables.length === 0) {
     return (
       <div className="system-panel p-5 text-center text-sm text-text-muted">
-        Add a <strong>number</strong> trackable (like weight or steps) in Goals to see line graphs.
+        Line graphs track <strong>number</strong> items (like weight or deep work). Counters appear
+        in the <strong>Hexagon</strong> and Axis Detail.
       </div>
     );
   }

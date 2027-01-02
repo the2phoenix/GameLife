@@ -88,7 +88,7 @@ export const STARTER_PACKS: readonly StarterPack[] = [
         color: 4,
         icon: 'coin',
         trackables: [
-          { name: 'Outreach sends', kind: 'counter', unit: 'sends', floorValue: 5, targetValue: 20, stretchValue: 30, effortWeight: 2, isCore: true, schedule: 31 },
+          { name: 'Outreach sends', kind: 'counter', unit: 'sends', floorValue: 5, targetValue: 20, stretchValue: 30, effortWeight: 2, isCore: true, schedule: 127 },
         ],
       },
       {
