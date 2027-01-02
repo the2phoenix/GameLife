@@ -9,19 +9,43 @@ on:
 permissions:
   contents: read
 
-# Skeleton workflow for P10: requires SUPABASE_DB_URL and AGE_RECIPIENT secrets.
-# Keep the private decryption key outside GitHub (docs/cybersecurity.md S-11).
+# Encrypts a pg_dump with age and pushes the ciphertext to a SEPARATE PRIVATE repo.
+# Never store backups or artifacts in a public repo. Keep the private age key outside GitHub.
 jobs:
   backup:
     runs-on: ubuntu-latest
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       AGE_RECIPIENT: ${{ secrets.AGE_RECIPIENT }}
+      BACKUP_PRIVATE_REPO: ${{ secrets.BACKUP_PRIVATE_REPO }}
+      BACKUP_REPO_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
     steps:
-      - name: Check secrets
+      - name: Check required secrets
+        id: check
         run: |
-          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$AGE_RECIPIENT" ]; then
-            echo "Backup secrets not configured yet (scheduled for P10). Skipping."
-            exit 0
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$AGE_RECIPIENT" ] || [ -z "$BACKUP_PRIVATE_REPO" ] || [ -z "$BACKUP_REPO_TOKEN" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Backup secrets not configured yet. Add SUPABASE_DB_URL, AGE_RECIPIENT, BACKUP_PRIVATE_REPO, and BACKUP_REPO_TOKEN."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
-          echo "Configure pg_dump + age encryption + encrypted storage in P10."
+
+      - name: Install age and PostgreSQL client
+        if: steps.check.outputs.ready == 'true'
+        run: sudo apt-get update && sudo apt-get install -y age postgresql-client
+
+      - name: Dump, encrypt, and push to private backup repository
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          STAMP=$(date -u +%Y-%m-%d)
+          OUT="gamelife-${STAMP}.sql.age"
+          pg_dump --no-owner --no-privileges "$SUPABASE_DB_URL" | age -r "$AGE_RECIPIENT" -o "$OUT"
+          git clone "https://x-access-token:${BACKUP_REPO_TOKEN}@github.com/${BACKUP_PRIVATE_REPO}.git" backup-repo
+          mkdir -p backup-repo/backups
+          mv "$OUT" "backup-repo/backups/${OUT}"
+          cd backup-repo
+          git config user.name "gamelife-backup-bot"
+          git config user.email "backup-bot@users.noreply.github.com"
+          git add "backups/${OUT}"
+          git commit -m "Encrypted backup ${STAMP}"
+          git push
