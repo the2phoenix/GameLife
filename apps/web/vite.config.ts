@@ -70,7 +70,7 @@ export default defineConfig({
       : [
           VitePWA({
             registerType: 'prompt',
-            includeAssets: ['icons/apple-touch-icon.png', 'icons/icon.svg'],
+            includeAssets: ['icons/apple-touch-icon.png', 'icons/icon-192.png'],
             manifest: {
               id: '/',
               name: 'Vyuha',

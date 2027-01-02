@@ -1,3 +1,5 @@
+import vyuhaLogo from '../assets/vyuha-logo.png';
+
 interface IconProps {
   className?: string;
 }
@@ -61,19 +63,12 @@ export function MeIcon({ className = 'h-5 w-5' }: IconProps) {
 
 export function HexLogo({ className = 'h-6 w-6' }: IconProps) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
-      <polygon
-        points="12 2 20.5 7 20.5 17 12 22 3.5 17 3.5 7"
-        stroke="var(--color-primary)"
-        strokeWidth="2"
-        fill="rgb(61 169 255 / 0.14)"
-      />
-      <polygon
-        points="12 6.5 16.5 9.2 16.5 14.8 12 17.5 7.5 14.8 7.5 9.2"
-        stroke="var(--color-accent)"
-        strokeWidth="1.5"
-        fill="rgb(139 92 246 / 0.18)"
-      />
-    </svg>
+    <img
+      src={vyuhaLogo}
+      alt=""
+      aria-hidden="true"
+      className={`${className} shrink-0 rounded-[22%] object-cover`}
+      draggable={false}
+    />
   );
 }
