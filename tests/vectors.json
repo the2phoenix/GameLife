@@ -1,0 +1,53 @@
+{
+  "levelForXp": [
+    { "xp": 0, "level": 1 },
+    { "xp": 99, "level": 1 },
+    { "xp": 100, "level": 2 },
+    { "xp": 299, "level": 2 },
+    { "xp": 300, "level": 3 },
+    { "xp": 600, "level": 4 },
+    { "xp": 1000, "level": 5 }
+  ],
+  "rankLetter": [
+    { "level": 9, "rank": "E" },
+    { "level": 10, "rank": "D" },
+    { "level": 19, "rank": "D" },
+    { "level": 20, "rank": "C" },
+    { "level": 34, "rank": "C" },
+    { "level": 35, "rank": "B" },
+    { "level": 54, "rank": "B" },
+    { "level": 55, "rank": "A" },
+    { "level": 79, "rank": "A" },
+    { "level": 80, "rank": "S" }
+  ],
+  "xpCases": [
+    { "name": "tick weight 2 target day", "tier": 2, "weight": 2, "mult": 1, "expectedXp": 40 },
+    { "name": "tick weight 2 with stretch", "tier": 3, "weight": 2, "mult": 1, "expectedXp": 60 },
+    { "name": "weight 1 backfilled 3 days late", "tier": 2, "weight": 1, "mult": 0.5, "expectedXp": 10 },
+    { "name": "weight 1 logged 8 days late", "tier": 0, "weight": 1, "mult": 0, "expectedXp": 0 }
+  ],
+  "dailyCap": { "rawXp": 600, "expectedXp": 500 },
+  "backfill": [
+    { "delayHours": 0, "mult": 1 },
+    { "delayHours": 48, "mult": 1 },
+    { "delayHours": 72, "mult": 0.5 },
+    { "delayHours": 168, "mult": 0.5 },
+    { "delayHours": 192, "mult": 0 }
+  ],
+  "dayValues": {
+    "counter": { "events": [1, 1, 1, -1], "expected": 2 },
+    "number": {
+      "events": [
+        { "value": 70.0, "occurredAt": "2027-01-01T07:00:00Z" },
+        { "value": 69.5, "occurredAt": "2027-01-01T09:00:00Z" }
+      ],
+      "expected": 69.5
+    }
+  },
+  "hexagonAxis": {
+    "targetDays": 15,
+    "floorDays": 6,
+    "missedDays": 9,
+    "expected": 60.0
+  }
+}
