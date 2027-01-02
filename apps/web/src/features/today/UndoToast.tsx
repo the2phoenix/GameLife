@@ -28,7 +28,7 @@ export function UndoToast({ item, onUndo, onDismiss }: UndoToastProps) {
     <div
       role="status"
       aria-live="polite"
-      className="system-panel fixed right-4 bottom-20 left-4 z-50 mx-auto flex max-w-[448px] items-center justify-between gap-3 border-success/40 px-4 py-2.5"
+      className="system-panel anim-slide-up fixed right-4 bottom-20 left-4 z-50 mx-auto flex max-w-[448px] items-center justify-between gap-3 border-success/40 px-4 py-2.5"
       style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
     >
       <div className="min-w-0 text-sm">

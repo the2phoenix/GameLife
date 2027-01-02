@@ -68,13 +68,13 @@ export function NumberEntrySheet({
       role="dialog"
       aria-modal="true"
       aria-labelledby="number-sheet-title"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-bg/75 backdrop-blur-xs"
+      className="anim-fade-in fixed inset-0 z-50 flex items-end justify-center bg-bg/75 backdrop-blur-xs"
       onClick={onClose}
     >
       <form
         onSubmit={(e) => void handleSubmit(e)}
         onClick={(e) => e.stopPropagation()}
-        className="system-panel w-full max-w-[480px] space-y-4 rounded-b-none border-b-0 p-5"
+        className="system-panel anim-slide-up w-full max-w-[480px] space-y-4 rounded-b-none border-b-0 p-5"
         style={{ paddingBottom: 'calc(1.25rem + env(safe-area-inset-bottom))' }}
         noValidate
       >
