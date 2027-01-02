@@ -1,22 +1,37 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ErrorView } from '../../ui/components/ErrorView';
+import { WelcomeScreen } from '../onboarding';
 import { AuthScreen } from './AuthScreen';
 import { MfaChallengeScreen } from './MfaChallengeScreen';
 import { NicknameScreen } from './NicknameScreen';
 import { useAuth } from './useAuth';
 
 export function AuthGate({ children }: { children: ReactNode }) {
-  const { configured, loading, session, needsMfa, profile } = useAuth();
+  const { configured, loading, isDemo, session, needsMfa, profile, startDemo } = useAuth();
+  const [showAuth, setShowAuth] = useState(false);
+
+  if (isDemo) {
+    return <>{children}</>;
+  }
 
   if (!configured) {
+    if (!showAuth) {
+      return (
+        <WelcomeScreen
+          onGetStarted={() => setShowAuth(true)}
+          onTryDemo={() => void startDemo()}
+        />
+      );
+    }
     return (
       <ErrorView
         badge="Setup needed"
         title="App is not connected yet"
-        message="Missing Supabase configuration for this build. Check your environment settings and reload."
+        message="Missing Supabase configuration for this build. Try demo mode or check environment settings."
         tone="warning"
         fullScreen
-        primaryAction={{ label: 'Reload app', onClick: () => window.location.reload() }}
+        primaryAction={{ label: 'Try the demo', onClick: () => void startDemo() }}
+        secondaryAction={{ label: 'Reload app', onClick: () => window.location.reload() }}
       />
     );
   }
@@ -34,6 +49,14 @@ export function AuthGate({ children }: { children: ReactNode }) {
   }
 
   if (!session) {
+    if (!showAuth) {
+      return (
+        <WelcomeScreen
+          onGetStarted={() => setShowAuth(true)}
+          onTryDemo={() => void startDemo()}
+        />
+      );
+    }
     return <AuthScreen />;
   }
 

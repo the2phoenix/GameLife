@@ -22,6 +22,13 @@ import type {
 } from '../../data/types';
 import { CategoryIcon } from '../../ui/components/CategoryIcons';
 import { useAuth } from '../auth';
+import {
+  HelpButton,
+  IosInstallModal,
+  StarterPackScreen,
+  TourOverlay,
+  isIosSafariNotInstalled,
+} from '../onboarding';
 import { DayClosedOverlay } from './DayClosedOverlay';
 import { LevelUpOverlay } from './LevelUpOverlay';
 import { NumberEntrySheet } from './NumberEntrySheet';
@@ -71,6 +78,14 @@ export function TodayPage() {
     comebackUnlocked: boolean;
   } | null>(null);
   const [levelUpInfo, setLevelUpInfo] = useState<{ from: number; to: number } | null>(null);
+  const [showTour, setShowTour] = useState(() => {
+    try {
+      return window.localStorage.getItem('gamelife:tour-done') !== '1';
+    } catch {
+      return false;
+    }
+  });
+  const [showIosInstall, setShowIosInstall] = useState(false);
   const pulseCounterRef = useRef(0);
 
   const categories = useLiveQuery(
@@ -208,6 +223,16 @@ export function TodayPage() {
           }
         }
 
+        if (events.length === 0 && isIosSafariNotInstalled()) {
+          try {
+            if (window.localStorage.getItem('gamelife:ios-install-dismissed') !== '1') {
+              setShowIosInstall(true);
+            }
+          } catch {
+            // ignore
+          }
+        }
+
         void syncNow(false);
       } catch (err) {
         setActionError(err instanceof Error ? err.message : 'Could not log entry.');
@@ -262,11 +287,14 @@ export function TodayPage() {
     <section className="anim-fade-in space-y-4">
       <div className="system-panel space-y-3 p-4">
         <div className="flex items-center justify-between gap-2">
-          <div>
-            <h1 className="m-0 text-xl font-semibold text-text">{todayDisplay}</h1>
-            <p className="numerals m-0 text-xs text-text-muted">
-              Rank {xpBounds.rank} · LV {xpBounds.level} · {xpBounds.current} / {xpBounds.needed} XP
-            </p>
+          <div className="flex items-start gap-2">
+            <div>
+              <h1 className="m-0 text-xl font-semibold text-text">{todayDisplay}</h1>
+              <p className="numerals m-0 text-xs text-text-muted">
+                Rank {xpBounds.rank} · LV {xpBounds.level} · {xpBounds.current} / {xpBounds.needed} XP
+              </p>
+            </div>
+            <HelpButton topic="today" />
           </div>
           <div className="flex flex-col items-end gap-1">
             <span className="numerals rounded-[8px] border border-primary/40 bg-surface-2 px-2.5 py-1 text-xs font-bold text-primary">
@@ -348,16 +376,19 @@ export function TodayPage() {
         </p>
       ) : null}
 
-      {trackables.length === 0 ? (
-        <div className="system-panel space-y-3 p-5 text-center">
-          <p className="m-0 text-sm text-text-muted">
-            Add your first category and trackable in Goals to start logging.
-          </p>
+      {trackables.length === 0 && user ? (
+        <div className="space-y-3">
+          <StarterPackScreen
+            userId={user.id}
+            onComplete={() => {
+              void syncNow(false);
+            }}
+          />
           <Link
             to="/goals"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-[8px] bg-primary px-4 text-sm font-semibold text-bg"
+            className="flex min-h-[44px] w-full items-center justify-center rounded-[8px] border border-border bg-surface-2 px-4 text-sm font-medium text-text-muted hover:text-text"
           >
-            Open Goals
+            Or open Goals to add manually
           </Link>
         </div>
       ) : (
@@ -551,6 +582,32 @@ export function TodayPage() {
         onUndo={(item) => void handleUndoToast(item)}
         onDismiss={() => setToast(null)}
       />
+
+      {showTour && trackables.length > 0 ? (
+        <TourOverlay
+          onDone={() => {
+            setShowTour(false);
+            try {
+              window.localStorage.setItem('gamelife:tour-done', '1');
+            } catch {
+              // ignore
+            }
+          }}
+        />
+      ) : null}
+
+      {showIosInstall ? (
+        <IosInstallModal
+          onClose={() => {
+            setShowIosInstall(false);
+            try {
+              window.localStorage.setItem('gamelife:ios-install-dismissed', '1');
+            } catch {
+              // ignore
+            }
+          }}
+        />
+      ) : null}
     </section>
   );
 }

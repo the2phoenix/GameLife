@@ -1,12 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { archiveTrackable, saveTrackable } from '../../data/repository';
-import type { CategoryRow, TrackableKind, TrackableMode, TrackableRow } from '../../data/types';
+import type { CategoryRow, GoalRow, TrackableKind, TrackableMode, TrackableRow } from '../../data/types';
 
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'] as const;
 
 interface TrackableEditorSheetProps {
   userId: string;
   categories: CategoryRow[];
+  goals?: GoalRow[];
   initial: TrackableRow | null;
   defaultCategoryId?: string;
   onClose: () => void;
@@ -16,6 +17,7 @@ interface TrackableEditorSheetProps {
 export function TrackableEditorSheet({
   userId,
   categories,
+  goals = [],
   initial,
   defaultCategoryId,
   onClose,
@@ -25,6 +27,7 @@ export function TrackableEditorSheet({
   const [categoryId, setCategoryId] = useState(
     initial?.categoryId ?? defaultCategoryId ?? categories[0]?.id ?? '',
   );
+  const [goalId, setGoalId] = useState<string>(initial?.goalId ?? '');
   const [kind, setKind] = useState<TrackableKind>(initial?.kind ?? 'tick');
   const [mode, setMode] = useState<TrackableMode>(initial?.mode ?? 'threshold');
   const [unit, setUnit] = useState(initial?.unit ?? '');
@@ -93,6 +96,7 @@ export function TrackableEditorSheet({
       id: initial?.id,
       userId,
       categoryId,
+      goalId: goalId || null,
       name: trimmedName,
       kind,
       mode: kind === 'number' ? mode : 'threshold',
@@ -185,6 +189,29 @@ export function TrackableEditorSheet({
             ))}
           </select>
         </div>
+
+        {goals.length > 0 ? (
+          <div className="space-y-1.5">
+            <label htmlFor="tk-goal" className="block text-sm font-medium text-text">
+              Linked goal (optional)
+            </label>
+            <select
+              id="tk-goal"
+              value={goalId}
+              onChange={(e) => setGoalId(e.target.value)}
+              className="min-h-[44px] w-full rounded-[8px] border border-border bg-surface-2 px-3 text-text"
+            >
+              <option value="">None</option>
+              {goals
+                .filter((g) => g.status === 'active')
+                .map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.title}
+                  </option>
+                ))}
+            </select>
+          </div>
+        ) : null}
 
         <div className="space-y-1.5">
           <span className="block text-sm font-medium text-text">Kind</span>

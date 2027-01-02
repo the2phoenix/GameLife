@@ -25,7 +25,7 @@ export const SyncContext = createContext<SyncContextValue | null>(null);
 const SYNC_INTERVAL_MS = 60_000;
 
 export function SyncProvider({ children }: { children: ReactNode }) {
-  const { user, profile } = useAuth();
+  const { user, profile, isDemo } = useAuth();
   const [online, setOnline] = useState(() =>
     typeof navigator === 'undefined' ? true : navigator.onLine,
   );
@@ -54,7 +54,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 
   const syncNow = useCallback(
     async (refreshStats = false) => {
-      if (!supabase || !user || !profile) {
+      if (isDemo || !supabase || !user || !profile) {
         return;
       }
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
@@ -105,17 +105,17 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         await execute();
       }
     },
-    [profile, user],
+    [isDemo, profile, user],
   );
 
   // Sync on app open / sign-in (with server stats refresh).
   useEffect(() => {
-    if (!user || !profile) return;
+    if (isDemo || !user || !profile) return;
     const timer = window.setTimeout(() => {
       void syncNow(true);
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [profile, syncNow, user]);
+  }, [isDemo, profile, syncNow, user]);
 
   // Listen to online/offline, visibilitychange, and 60s foreground polling.
   useEffect(() => {

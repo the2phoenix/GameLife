@@ -2,6 +2,10 @@ import { createContext, useCallback, useEffect, useState, type ReactNode } from 
 import type { Session, User } from '@supabase/supabase-js';
 import { clearLocalData } from '../../data/db';
 import { isSupabaseConfigured, supabase } from '../../data/supabase';
+import { DEMO_USER_ID, seedDemoData } from '../onboarding/demoSeed';
+import { detectTimezone } from './validation';
+
+const DEMO_STORAGE_KEY = 'gamelife:demo-mode';
 
 export interface Profile {
   user_id: string;
@@ -15,11 +19,14 @@ export interface Profile {
 export interface AuthContextValue {
   configured: boolean;
   loading: boolean;
+  isDemo: boolean;
   session: Session | null;
   user: User | null;
   profile: Profile | null;
   needsMfa: boolean;
   mfaEnrolled: boolean;
+  startDemo: () => Promise<void>;
+  exitDemo: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   refreshAal: () => Promise<void>;
   signOut: (scope?: 'local' | 'global', clearLocal?: boolean) => Promise<void>;
@@ -28,8 +35,36 @@ export interface AuthContextValue {
 // eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext<AuthContextValue | null>(null);
 
+function makeDemoUser(): User {
+  return {
+    id: DEMO_USER_ID,
+    app_metadata: {},
+    user_metadata: {},
+    aud: 'authenticated',
+    created_at: new Date().toISOString(),
+  } as User;
+}
+
+function makeDemoProfile(): Profile {
+  return {
+    user_id: DEMO_USER_ID,
+    nickname: 'demo_player',
+    timezone: detectTimezone(),
+    week_start: 1,
+    review_weekday: 0,
+    show_on_global: false,
+  };
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [isDemo, setIsDemo] = useState(() => {
+    try {
+      return window.localStorage.getItem(DEMO_STORAGE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [loading, setLoading] = useState(() => isSupabaseConfigured && !isDemo);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [needsMfa, setNeedsMfa] = useState(false);
@@ -86,7 +121,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
-    if (!supabase) {
+    if (isDemo || !supabase) {
       return;
     }
 
@@ -109,41 +144,82 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       mounted = false;
       subscription.unsubscribe();
     };
-  }, [syncState]);
+  }, [isDemo, syncState]);
 
-  const refreshProfile = useCallback(async () => {
-    await loadProfile(session, needsMfa);
-  }, [loadProfile, needsMfa, session]);
-
-  const refreshAal = useCallback(async () => {
-    const mfaPending = await loadAal(session);
-    await loadProfile(session, mfaPending);
-  }, [loadAal, loadProfile, session]);
-
-  const signOut = useCallback(async (scope: 'local' | 'global' = 'local', clearLocal = false) => {
-    if (!supabase) {
-      return;
+  const startDemo = useCallback(async () => {
+    setLoading(true);
+    await seedDemoData(detectTimezone());
+    try {
+      window.localStorage.setItem(DEMO_STORAGE_KEY, '1');
+    } catch {
+      // ignore storage quota errors
     }
-    await supabase.auth.signOut({ scope });
-    if (clearLocal) {
-      await clearLocalData();
+    setIsDemo(true);
+    setLoading(false);
+  }, []);
+
+  const exitDemo = useCallback(async () => {
+    setLoading(true);
+    await clearLocalData();
+    try {
+      window.localStorage.removeItem(DEMO_STORAGE_KEY);
+    } catch {
+      // ignore
     }
+    setIsDemo(false);
     setSession(null);
     setProfile(null);
-    setNeedsMfa(false);
-    setMfaEnrolled(false);
+    setLoading(false);
   }, []);
+
+  const refreshProfile = useCallback(async () => {
+    if (isDemo) return;
+    await loadProfile(session, needsMfa);
+  }, [isDemo, loadProfile, needsMfa, session]);
+
+  const refreshAal = useCallback(async () => {
+    if (isDemo) return;
+    const mfaPending = await loadAal(session);
+    await loadProfile(session, mfaPending);
+  }, [isDemo, loadAal, loadProfile, session]);
+
+  const signOut = useCallback(
+    async (scope: 'local' | 'global' = 'local', clearLocal = false) => {
+      if (isDemo) {
+        await exitDemo();
+        return;
+      }
+      if (!supabase) {
+        return;
+      }
+      await supabase.auth.signOut({ scope });
+      if (clearLocal) {
+        await clearLocalData();
+      }
+      setSession(null);
+      setProfile(null);
+      setNeedsMfa(false);
+      setMfaEnrolled(false);
+    },
+    [exitDemo, isDemo],
+  );
+
+  const effectiveUser = isDemo ? makeDemoUser() : (session?.user ?? null);
+  const effectiveProfile = isDemo ? makeDemoProfile() : profile;
 
   return (
     <AuthContext.Provider
       value={{
         configured: isSupabaseConfigured,
         loading,
+        isDemo,
         session,
-        user: session?.user ?? null,
-        profile,
-        needsMfa,
-        mfaEnrolled,
+        user: effectiveUser,
+        profile: effectiveProfile,
+        needsMfa: isDemo ? false : needsMfa,
+        mfaEnrolled: isDemo ? false : mfaEnrolled,
+        startDemo,
+        exitDemo,
         refreshProfile,
         refreshAal,
         signOut,

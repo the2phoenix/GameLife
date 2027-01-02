@@ -5,6 +5,7 @@ import { computeCategoryScores, type CategoryScore } from '../../core/progress';
 import { db } from '../../data/db';
 import type { CategoryRow, LogEventRow, TrackableRow } from '../../data/types';
 import { useAuth } from '../auth';
+import { HelpButton } from '../onboarding';
 import { AxisDetailSheet } from './AxisDetailSheet';
 import { HexagonChart } from './HexagonChart';
 import { LineGraphView } from './LineGraphView';
@@ -30,6 +31,7 @@ export function ProgressPage() {
     <section className="anim-fade-in space-y-4">
       <div className="flex items-center justify-between gap-2">
         <h1 className="m-0 text-xl font-semibold text-text">Progress</h1>
+        <HelpButton topic="progress" />
       </div>
 
       <div className="grid grid-cols-2 gap-2 rounded-[10px] border border-border bg-surface p-1">
