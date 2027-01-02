@@ -263,28 +263,49 @@ export function GoalsPage() {
                         + Add trackable in {cat.name}
                       </button>
                     ) : (
-                      catTrackables.map((tk) => (
-                        <button
-                          key={tk.id}
-                          type="button"
-                          onClick={() => setEditingTrackable({ trackable: tk })}
-                          className="flex min-h-[48px] w-full items-center justify-between gap-2 rounded-[8px] border border-border bg-surface-2 px-3 py-2 text-left hover:border-primary/40"
-                        >
-                          <div className="min-w-0">
-                            <div className="truncate text-sm font-medium text-text">{tk.name}</div>
-                            <div className="numerals text-xs text-text-muted">
-                              {tk.kind}
-                              {tk.kind !== 'tick'
-                                ? ` · floor ${tk.floorValue} · target ${tk.targetValue}${tk.unit ? ` ${tk.unit}` : ''}`
-                                : ''}
-                              {tk.isCore ? ' · core' : ''}
+                      catTrackables.map((tk) => {
+                        const startLocal = computeLocalDate(new Date(tk.createdAt), timeZone);
+                        const isFuture = startLocal > todayLocal;
+                        const startsLabel = isFuture
+                          ? new Intl.DateTimeFormat(undefined, {
+                              day: 'numeric',
+                              month: 'short',
+                              timeZone,
+                            }).format(new Date(tk.createdAt))
+                          : null;
+
+                        return (
+                          <button
+                            key={tk.id}
+                            type="button"
+                            onClick={() => setEditingTrackable({ trackable: tk })}
+                            className="flex min-h-[48px] w-full items-center justify-between gap-2 rounded-[8px] border border-border bg-surface-2 px-3 py-2 text-left hover:border-primary/40"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span className="truncate text-sm font-medium text-text">
+                                  {tk.name}
+                                </span>
+                                {startsLabel ? (
+                                  <span className="numerals shrink-0 rounded bg-surface px-1.5 py-0.5 text-[10px] font-medium text-text-muted">
+                                    Starts {startsLabel}
+                                  </span>
+                                ) : null}
+                              </div>
+                              <div className="numerals text-xs text-text-muted">
+                                {tk.kind}
+                                {tk.kind !== 'tick'
+                                  ? ` · floor ${tk.floorValue} · target ${tk.targetValue}${tk.unit ? ` ${tk.unit}` : ''}`
+                                  : ''}
+                                {tk.isCore ? ' · core' : ''}
+                              </div>
                             </div>
-                          </div>
-                          <span className="numerals shrink-0 text-xs text-primary">
-                            w{tk.effortWeight}
-                          </span>
-                        </button>
-                      ))
+                            <span className="numerals shrink-0 text-xs text-primary">
+                              w{tk.effortWeight}
+                            </span>
+                          </button>
+                        );
+                      })
                     )}
                   </div>
                 </article>
@@ -335,6 +356,7 @@ export function GoalsPage() {
           goals={goals}
           initial={editingTrackable.trackable}
           defaultCategoryId={editingTrackable.defaultCategoryId}
+          timeZone={timeZone}
           onClose={() => setEditingTrackable(null)}
           onSaved={() => void syncNow(false)}
         />

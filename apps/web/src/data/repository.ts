@@ -89,6 +89,7 @@ export interface TrackableInput {
   isCore: boolean;
   schedule: number;
   archived?: boolean;
+  createdAt?: string;
 }
 
 export async function saveTrackable(input: TrackableInput): Promise<TrackableRow> {
@@ -113,7 +114,7 @@ export async function saveTrackable(input: TrackableInput): Promise<TrackableRow
     isCore: input.isCore,
     schedule: input.schedule,
     archived: input.archived ?? existing?.archived ?? false,
-    createdAt: existing?.createdAt ?? now,
+    createdAt: input.createdAt ?? existing?.createdAt ?? now,
     updatedAt: now,
   };
 

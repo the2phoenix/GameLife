@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { computeLocalDate, localDateToStartIso } from '../../core/engine';
 import { archiveTrackable, saveTrackable } from '../../data/repository';
 import type { CategoryRow, GoalRow, TrackableKind, TrackableMode, TrackableRow } from '../../data/types';
 
@@ -10,6 +11,7 @@ interface TrackableEditorSheetProps {
   goals?: GoalRow[];
   initial: TrackableRow | null;
   defaultCategoryId?: string;
+  timeZone?: string;
   onClose: () => void;
   onSaved: () => void;
 }
@@ -20,9 +22,15 @@ export function TrackableEditorSheet({
   goals = [],
   initial,
   defaultCategoryId,
+  timeZone = 'UTC',
   onClose,
   onSaved,
 }: TrackableEditorSheetProps) {
+  const todayLocal = computeLocalDate(new Date(), timeZone);
+  const initialStartDate = initial
+    ? computeLocalDate(new Date(initial.createdAt), timeZone)
+    : todayLocal;
+
   const [name, setName] = useState(initial?.name ?? '');
   const [categoryId, setCategoryId] = useState(
     initial?.categoryId ?? defaultCategoryId ?? categories[0]?.id ?? '',
@@ -39,6 +47,7 @@ export function TrackableEditorSheet({
   const [effortWeight, setEffortWeight] = useState<1 | 2 | 3>(initial?.effortWeight ?? 1);
   const [isCore, setIsCore] = useState(initial?.isCore ?? true);
   const [schedule, setSchedule] = useState(initial?.schedule ?? 127);
+  const [startDate, setStartDate] = useState(initialStartDate);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -89,6 +98,17 @@ export function TrackableEditorSheet({
       setError('Pick at least one day of the week.');
       return;
     }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)) {
+      setError('Pick a valid start date.');
+      return;
+    }
+
+    const createdAt =
+      initial && startDate === initialStartDate
+        ? initial.createdAt
+        : !initial && startDate === todayLocal
+          ? undefined
+          : localDateToStartIso(startDate, timeZone);
 
     setBusy(true);
     setError(null);
@@ -109,6 +129,7 @@ export function TrackableEditorSheet({
       effortWeight,
       isCore,
       schedule,
+      createdAt,
     });
     setBusy(false);
     onSaved();
@@ -349,6 +370,27 @@ export function TrackableEditorSheet({
               );
             })}
           </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor="tk-start" className="block text-sm font-medium text-text">
+            Start date
+          </label>
+          <input
+            id="tk-start"
+            type="date"
+            value={startDate}
+            onChange={(e) => {
+              setStartDate(e.target.value);
+              setError(null);
+            }}
+            className="numerals min-h-[44px] w-full rounded-[8px] border border-border bg-surface-2 px-3 text-text"
+          />
+          <p className="m-0 text-xs text-text-muted">
+            {startDate > todayLocal
+              ? 'Hidden from Today and streaks until this date.'
+              : "Won't affect days before this date."}
+          </p>
         </div>
 
         <div className="flex items-center justify-between gap-4">

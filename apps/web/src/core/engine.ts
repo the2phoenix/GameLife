@@ -114,6 +114,24 @@ export function computeLocalDate(date: Date, timeZone: string): string {
   return date.toISOString().slice(0, 10);
 }
 
+/**
+ * Converts a YYYY-MM-DD local calendar date to an ISO timestamp guaranteed to map back
+ * to that exact local date in the given IANA timezone.
+ */
+export function localDateToStartIso(localDate: string, timeZone: string): string {
+  let ms = Date.parse(`${localDate}T12:00:00.000Z`);
+  if (Number.isNaN(ms)) {
+    return new Date().toISOString();
+  }
+  const actual = computeLocalDate(new Date(ms), timeZone);
+  if (actual < localDate) {
+    ms += 12 * 60 * 60 * 1000;
+  } else if (actual > localDate) {
+    ms -= 12 * 60 * 60 * 1000;
+  }
+  return new Date(ms).toISOString();
+}
+
 export function shiftLocalDate(localDate: string, deltaDays: number): string {
   const [y, m, d] = localDate.split('-').map(Number);
   const dt = new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, (d ?? 1) + deltaDays));

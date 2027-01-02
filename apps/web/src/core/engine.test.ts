@@ -5,9 +5,11 @@ import {
   capDailyXp,
   computeDaySummary,
   computeDayValue,
+  computeLocalDate,
   isScheduledOnDate,
   levelForXp,
   liveEventsFor,
+  localDateToStartIso,
   rankLetter,
   tierFor,
   tierScore,
@@ -127,5 +129,12 @@ describe('core engine parity with tests/vectors.json', () => {
     expect(validateEventValue(makeTrackable({ kind: 'tick' }), 2)).not.toBeNull();
     expect(validateEventValue(makeTrackable({ kind: 'counter', maxValue: 50 }), 0)).not.toBeNull();
     expect(validateEventValue(makeTrackable({ kind: 'number', minValue: 0, maxValue: 200 }), 250)).not.toBeNull();
+  });
+
+  it('converts local start dates into timezone-safe ISO timestamps', () => {
+    for (const tz of ['UTC', 'Asia/Kolkata', 'America/Los_Angeles', 'Pacific/Kiritimati', 'Etc/GMT+12']) {
+      const iso = localDateToStartIso('2027-01-11', tz);
+      expect(computeLocalDate(new Date(iso), tz)).toBe('2027-01-11');
+    }
   });
 });
